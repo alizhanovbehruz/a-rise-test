@@ -1,0 +1,56 @@
+<!-- templates/products/product_form.html -->
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit Product{% else %}New Product{% endif %}{% endblock %}
+{% block nav_products %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Warehouse</div>
+    <div class="page-heading">{% if object %}Edit — {{ object.name }}{% else %}New Product{% endif %}</div>
+  </div>
+  <a href="{% url 'product-list' %}" class="btn-mrp btn-mrp-ghost">← Back</a>
+</div>
+
+<div class="mrp-card" style="max-width: 480px;">
+  <div class="mrp-card-header">Product Details</div>
+  <div style="padding: 24px;">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label-mrp">Name</label>
+        {{ form.name }}
+        {% if form.name.errors %}
+          <div style="color: var(--danger); font-size: 11px; margin-top: 4px; font-family: var(--mono);">{{ form.name.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label-mrp">Description</label>
+        {{ form.description }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label-mrp">Stock</label>
+        {{ form.stock }}
+        {% if form.stock.errors %}
+          <div style="color: var(--danger); font-size: 11px; margin-top: 4px; font-family: var(--mono);">{{ form.stock.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label-mrp">Unit</label>
+        {{ form.unit }}
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 28px;">
+        <button type="submit" class="btn-mrp btn-mrp-primary">
+          {% if object %}Save Changes{% else %}Create Product{% endif %}
+        </button>
+        <a href="{% url 'product-list' %}" class="btn-mrp btn-mrp-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

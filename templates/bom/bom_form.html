@@ -1,0 +1,106 @@
+<!-- templates/boms/bom_form.html -->
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit BoM{% else %}New BoM{% endif %}{% endblock %}
+{% block nav_bom %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Bill of Materials</div>
+    <div class="page-heading">{% if object %}Edit — {{ object.product.name }}{% else %}New BoM{% endif %}</div>
+  </div>
+  <a href="{% url 'bom-list' %}" class="btn-mrp btn-mrp-ghost">← Back</a>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+
+  <!-- Product -->
+  <div class="mrp-card" style="max-width: 480px; margin-bottom: 16px;">
+    <div class="mrp-card-header">Finished Product</div>
+    <div style="padding: 24px;">
+      <div class="form-group">
+        <label class="form-label-mrp">Product</label>
+        {{ form.product }}
+        {% if form.product.errors %}
+          <div style="color: var(--danger); font-size: 11px; margin-top: 4px; font-family: var(--mono);">{{ form.product.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Ingredients -->
+  <div class="mrp-card" style="max-width: 480px; margin-bottom: 24px;">
+    <div class="mrp-card-header">Ingredients</div>
+    {{ formset.management_form }}
+    <table class="mrp-table">
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Quantity</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody id="formset-body">
+        {% for item_form in formset %}
+          <tr class="formset-row">
+            <td>{{ item_form.component }}{{ item_form.id }}</td>
+            <td>{{ item_form.quantity }}</td>
+            <td style="text-align: center;">
+              {% if item_form.instance.pk %}
+                <label style="font-family: var(--mono); font-size: 11px; color: var(--danger); cursor: pointer;">
+                  {{ item_form.DELETE }} del
+                </label>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Add row tugmasi -->
+    <div style="padding: 12px 20px; border-top: 1px solid var(--border);">
+      <button type="button" class="btn-mrp btn-mrp-ghost" id="add-row">+ Add Ingredient</button>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 10px;">
+    <button type="submit" class="btn-mrp btn-mrp-primary">
+      {% if object %}Save Changes{% else %}Create BoM{% endif %}
+    </button>
+    <a href="{% url 'bom-list' %}" class="btn-mrp btn-mrp-ghost">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const addBtn = document.getElementById('add-row');
+  const tbody = document.getElementById('formset-body');
+  const totalForms = document.getElementById('id_items-TOTAL_FORMS');
+
+  addBtn.addEventListener('click', () => {
+    const formCount = parseInt(totalForms.value);
+
+    const newRow = document.createElement('tr');
+    newRow.className = 'formset-row';
+    newRow.innerHTML = `
+      <td>
+        <select name="items-${formCount}-component" class="form-select-mrp">
+          {% for product in products %}
+            <option value="{{ product.pk }}">{{ product.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="hidden" name="items-${formCount}-id" value="">
+      </td>
+      <td>
+        <input type="number" name="items-${formCount}-quantity" class="form-control-mrp" min="0" value="">
+      </td>
+      <td></td>
+    `;
+
+    tbody.appendChild(newRow);
+    totalForms.value = formCount + 1;
+  });
+</script>
+{% endblock %}

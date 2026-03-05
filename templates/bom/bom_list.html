@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Bill of Materials{% endblock %}
+{% block nav_bom %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Manufacturing</div>
+    <div class="page-heading">Bill of Materials</div>
+  </div>
+  <a href="{% url 'bom-create' %}" class="btn-mrp btn-mrp-primary">+ New BoM</a>
+</div>
+
+{% if boms %}
+  {% for bom in boms %}
+  <div class="mrp-card" style="margin-bottom: 16px;">
+
+    <div class="mrp-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <span>{{ bom.product.name }}</span>
+      
+      <a href="{% url 'bom-update' bom.pk %}" class="btn-mrp btn-mrp-ghost" style="font-size: 11px;">Edit</a>
+
+    </div>
+    
+
+    <table class="mrp-table">
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Quantity per unit</th>
+          <th>In Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in bom.items.all %}
+        <tr>
+          <td>{{ item.component.name }}</td>
+          <td class="mono">
+            {{ item.quantity|floatformat:"-2" }}
+            <span class="text-muted-mrp">{{ item.component.unit }}</span>
+          </td>
+          <td>
+            <span class="
+                {% if product.stock == 0 %}stock-danger
+                {% elif product.stock < 50 %}stock-warning
+                {% else %}stock-ok{% endif %}
+                ">
+              {{ item.component.stock|floatformat:"-2" }}
+            </span>
+            <span class="text-muted-mrp mono" style="font-size: 11px;">{{ item.component.unit }}</span>
+          </td>
+          
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="mrp-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+
+      <span class="text-muted-mrp mono" style="font-size: 10px;">
+          Created {{ bom.created_at|date:"d.m.Y" }}
+      </span>
+    </div>
+  </div>
+  
+  {% endfor %}
+
+{% else %}
+<div class="mrp-card">
+  <div style="padding: 48px 20px; text-align: center;">
+    <div class="text-muted-mrp mono">No Bill of Materials found.</div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

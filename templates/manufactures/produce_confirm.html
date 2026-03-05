@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Confirm Production{% endblock %}
+{% block nav_orders %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Manufacturing / Order #{{ order.pk }}</div>
+    <div class="page-heading">Confirm Production</div>
+  </div>
+  <a href="{% url 'order-list' %}" class="btn-mrp btn-mrp-ghost">← Back</a>
+</div>
+
+<!-- Order Summary -->
+<div class="mrp-card" style="max-width: 480px; margin-bottom: 20px;">
+  <div class="mrp-card-header">Order Summary</div>
+  <table class="mrp-table">
+    <tr>
+      <td class="text-muted-mrp mono" style="width: 140px;">Product</td>
+      <td><strong>{{ order.product.name }}</strong></td>
+    </tr>
+    <tr>
+      <td class="text-muted-mrp mono">Quantity</td>
+      <td class="mono">{{ order.quantity }} {{ order.product.unit }}</td>
+    </tr>
+    <tr>
+      <td class="text-muted-mrp mono">Status</td>
+      <td>
+        {% if order.status == 'pending' %}
+          <span class="badge-status badge-pending">Pending</span>
+        {% elif order.status == 'in_progress' %}
+          <span class="badge-status badge-progress">In Progress</span>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+</div>
+
+<!-- BoM required materials -->
+{% if order.product.bom %}
+<div class="mrp-card" style="max-width: 480px; margin-bottom: 28px;">
+  <div class="mrp-card-header">Materials Required</div>
+  <table class="mrp-table">
+    <thead>
+      <tr>
+        <th>Ingredient</th>
+        <th>Required</th>
+        <th>In Stock</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for mat in materials %}
+        <tr>
+          <td>{{ mat.name }}</td>
+          <td class="mono">{{ mat.quantity }}{{ mat.unit }} × {{ order.quantity }} = <strong>{{ mat.required }}{{ mat.unit }}</strong></td>
+          <td class="mono">{{ mat.stock }}{{ mat.unit }}</td>
+          <td>
+            {% if mat.enough %}
+              <span class="stock-ok mono" style="font-size:11px;">✓ ok</span>
+            {% else %}
+              <span class="stock-danger mono" style="font-size:11px;">✗ low</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Action -->
+<!-- Action -->
+<div style="display: flex; gap: 10px; align-items: center;">
+  <form method="post" style="margin: 0;">
+    {% csrf_token %}
+    <button type="submit" 
+      class="btn-mrp {% if has_low %}btn-mrp-danger{% else %}btn-mrp-success{% endif %}"
+      {% if has_low %}disabled{% endif %}>
+      {% if has_low %}✗ Insufficient Stock{% else %}▶ Confirm & Produce{% endif %}
+    </button>
+  </form>
+  <a href="{% url 'order-list' %}" class="btn-mrp btn-mrp-ghost">← Cancel</a>
+</div>
+
+{% endblock %}

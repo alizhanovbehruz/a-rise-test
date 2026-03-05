@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block nav_products %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Warehouse</div>
+    <div class="page-heading">Products</div>
+  </div>
+  <a href="{% url 'product-create' %}" class="btn-mrp btn-mrp-primary">+ New Product</a>
+
+</div>
+
+<div class="mrp-card">
+  <div class="mrp-card-header">
+    {{ products.count }} product{% if products.count != 1 %}s{% endif %} total
+  </div>
+
+  {% if products %}
+  <table class="mrp-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Unit</th>
+        <th>Stock on Hand</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+      <tr>
+        <td class="mono text-muted-mrp">{{ product.pk }}</td>
+        <td><strong>{{ product.name }}</strong>
+          {% if product.description %}
+            <div class="text-muted-mrp" style="font-size: 12px;">{{ product.description }}</div>
+          {% endif %}
+        </td>
+        <td class="mono">{{ product.get_unit_display }}</td>
+        <td>
+          <span class="mono stock-value
+            {% if product.stock == 0 %}stock-danger
+            {% elif product.stock < 50 %}stock-warning
+            {% else %}stock-ok
+            {% endif %}">
+            {{ product.stock|floatformat:"-2" }}
+          </span>
+          <span class="text-muted-mrp mono" style="font-size: 11px;">{{ product.unit }}</span>
+        </td>
+        <td style="text-align: right;">
+            <a href="{% url 'product-update' product.pk %}" class="btn-mrp btn-mrp-ghost">Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% else %}
+  <div style="padding: 48px 20px; text-align: center;">
+    <div class="text-muted-mrp mono">No products found.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

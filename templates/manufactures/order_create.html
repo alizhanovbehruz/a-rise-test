@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}New Order{% endblock %}
+{% block nav_orders %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Manufacturing</div>
+    <div class="page-heading">New Order</div>
+  </div>
+  <a href="{% url 'order-list' %}" class="btn-mrp btn-mrp-ghost">← Back</a>
+</div>
+
+<div class="mrp-card" style="max-width: 480px;">
+  <div class="mrp-card-header">Order Details</div>
+  <div style="padding: 24px;">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label-mrp">Product</label>
+        <select name="product" class="form-select-mrp" required>
+          <option value="">— Select product —</option>
+          {% for product in form.product.field.queryset %}
+            <option value="{{ product.pk }}"
+              {% if form.product.value == product.pk|stringformat:"s" %}selected{% endif %}>
+              {{ product.name }}
+            </option>
+          {% endfor %}
+        </select>
+        {% if form.product.errors %}
+          <div style="color: var(--danger); font-size: 11px; margin-top: 4px; font-family: var(--mono);">
+            {{ form.product.errors.0 }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label-mrp">Quantity</label>
+        <input
+          type="number"
+          name="quantity"
+          class="form-control-mrp"
+          min="1"
+          value="{{ form.quantity.value|default:'' }}"
+          placeholder="e.g. 10"
+          required
+        />
+        {% if form.quantity.errors %}
+          <div style="color: var(--danger); font-size: 11px; margin-top: 4px; font-family: var(--mono);">
+            {{ form.quantity.errors.0 }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 28px;">
+        <button type="submit" class="btn-mrp btn-mrp-primary">Create Order</button>
+        <a href="{% url 'order-list' %}" class="btn-mrp btn-mrp-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Manufacturing Orders{% endblock %}
+{% block nav_orders %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Manufacturing</div>
+    <div class="page-heading">Orders</div>
+  </div>
+  <a href="{% url 'order-create' %}" class="btn-mrp btn-mrp-primary">
+    + New Order
+  </a>
+</div>
+
+<div class="mrp-card">
+  <div class="mrp-card-header">
+    {{ orders.count }} order{% if orders.count != 1 %}s{% endif %} total
+  </div>
+
+  {% if orders %}
+  <table class="mrp-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td class="mono text-muted-mrp">{{ order.pk }}</td>
+        <td><strong>{{ order.product.name }}</strong></td>
+        <td class="mono">{{ order.quantity }} {{ order.product.unit }}</td>
+        <td>
+          {% if order.status == 'pending' %}
+            <span class="badge-status badge-pending">Pending</span>
+          {% elif order.status == 'in_progress' %}
+            <span class="badge-status badge-progress">In Progress</span>
+          {% else %}
+            <span class="badge-status badge-completed">Completed</span>
+          {% endif %}
+        </td>
+        <td class="text-muted-mrp mono">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+        <td style="text-align:right;">
+          {% if order.status != 'completed' %}
+            <a href="{% url 'order-produce' order.pk %}" class="btn-mrp btn-mrp-success">
+              ▶ Produce
+            </a>
+          {% else %}
+            <span class="text-muted-mrp mono">— done —</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% else %}
+  <div style="padding: 48px 20px; text-align: center;">
+    <div class="text-muted-mrp mono" style="font-size: 13px;">No orders yet.</div>
+    <a href="{% url 'order-create' %}" class="btn-mrp btn-mrp-primary" style="margin-top: 16px;">
+      + Create First Order
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
