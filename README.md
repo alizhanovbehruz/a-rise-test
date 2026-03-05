@@ -19,7 +19,7 @@ Tracks raw material inventory, defines Bills of Materials, and manages productio
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/chocolate-factory.git
+git clone https://github.com/alizhanovbehruz/a-rise-test.git
 cd chocolate-factory
 ```
 
@@ -88,7 +88,10 @@ chocolate/
 ├── templates/           # HTML templates
 ├── static/              # CSS & static files
 ├── demo_values.py       # Demo data loader
+├── db.sqlite3           # Db
+├── requirements.txt     # packages
 └── manage.py
+
 ```
 
 ---
